@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>মাধ্যমিক সাথী</title>
+<meta name="description" content="পশ্চিমবঙ্গ মাধ্যমিকের পড়াশোনার সাথী: বিষয়, ফর্মুলা বুক, রবিবারের মক টেস্ট আর AI মোড।">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap">
+<style>
+/* Layout: sticky top bar, notebook-ruled page, subject grid, tabs for বিষয় / ফর্মুলা / মক টেস্ট / AI */
+:root{
+  --paper:#fbf8f1; --ink:#1d2b3f; --dim:#5d6b7e; --line:#d9e2ee; --card:#ffffff;
+  --accent:#d98a14; --accent-ink:#2b1b00; --blue:#24508f; --ok:#2e7d4f;
+  --rule:rgba(36,80,143,.09); --margin:#e9a9a0;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#12192a; --ink:#e8edf6; --dim:#9aa8bd; --line:#2a3750; --card:#1a2338;
+  --accent:#f0b04a; --accent-ink:#1e1300; --blue:#8db4f0; --ok:#6cc58e;
+  --rule:rgba(141,180,240,.08); --margin:#7a4a4a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12192a; --ink:#e8edf6; --dim:#9aa8bd; --line:#2a3750; --card:#1a2338;
+  --accent:#f0b04a; --accent-ink:#1e1300; --blue:#8db4f0; --ok:#6cc58e;
+  --rule:rgba(141,180,240,.08); --margin:#7a4a4a; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Hind Siliguri",system-ui,sans-serif;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.wrap{max-width:760px;margin:auto}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--paper);z-index:5;border-bottom:2px solid var(--margin);
+  padding-block:10px 8px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--paper);z-index:10}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:22px;margin:0;line-height:1.3}
+h1 small{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+button,input{font:inherit;color:var(--ink)}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.theme{background:none;border:1px solid var(--line);border-radius:10px;padding:4px 10px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-top:8px}
+nav button{flex:none;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 14px;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:var(--paper);font-weight:700}
+section{display:none;padding-top:18px}
+section.on{display:block}
+h2{font-size:19px;margin:0 0 6px}
+.lead{color:var(--dim);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sub{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.sub b{font-size:17px}
+.sub span{font-size:13px;color:var(--dim)}
+.dot{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;color:#fff;margin-bottom:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.soon{border-style:dashed;color:var(--dim)}
+.search{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.back{background:none;border:none;color:var(--blue);padding:0;margin-bottom:8px;text-decoration:underline}
+.tag{display:inline-block;font-size:12px;background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:0 8px;margin-bottom:6px}
+.levels{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.levels button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 12px}
+.levels button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.ai{background:var(--accent);color:var(--accent-ink);border:none;border-radius:12px;padding:8px 14px;font-weight:700}
+.ai:disabled{opacity:.6}
+#aiout{white-space:pre-wrap;margin-top:10px}
+.big{font-size:22px;font-weight:700;color:var(--blue)}
+ul{padding-left:20px;margin:6px 0}
+footer{margin-top:28px;color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top">
+    <h1>মাধ্যমিক সাথী<small>পশ্চিমবঙ্গ মাধ্যমিক · বাংলা মাধ্যম</small></h1>
+    <button class="theme" id="theme" aria-label="আলো বা অন্ধকার বদলান">◐</button>
+  </div>
+  <nav role="tablist" aria-label="মেনু">
+    <button role="tab" aria-selected="true" data-tab="home">বিষয়</button>
+    <button role="tab" aria-selected="false" data-tab="formula">ফর্মুলা বুক</button>
+    <button role="tab" aria-selected="false" data-tab="mock">রবিবারের টেস্ট</button>
+    <button role="tab" aria-selected="false" data-tab="ai">AI মোড</button>
+  </nav>
+</header>
+
+<section id="home" class="on">
+  <h2>তোমার বিষয়গুলো</h2>
+  <p class="lead">একটা বিষয় বেছে নাও। অধ্যায় যোগ হলে এখানেই দেখা যাবে।</p>
+  <input class="search" id="q" placeholder="বিষয় খোঁজো…" aria-label="বিষয় খোঁজো">
+  <div class="grid" id="grid"></div>
+  <div id="detail" hidden></div>
+</section>
+
+<section id="formula">
+  <h2>ফর্মুলা বুক</h2>
+  <p class="lead">গণিত আর বিজ্ঞানের সব সূত্র এক জায়গায়।</p>
+  <div class="card soon">সূত্রগুলো সিলেবাস ঘোষণার পর যোগ হবে। প্রতিটা সূত্রের পাশে একটা উদাহরণ আর কখন ব্যবহার করবে সেটাও থাকবে।</div>
+</section>
+
+<section id="mock">
+  <h2>রবিবারের মক টেস্ট</h2>
+  <p class="lead">প্রতি সপ্তাহে একটা টেস্ট। ভুলগুলো থেকে শেখাই আসল কাজ।</p>
+  <div class="card"><div>পরের টেস্ট</div><div class="big" id="nextSun"></div><div id="left" class="lead"></div></div>
+  <div class="card soon">প্রশ্ন সিলেবাস ঘোষণার পর যোগ হবে।</div>
+</section>
+
+<section id="ai">
+  <h2>AI মোড</h2>
+  <p class="lead">কোনো উত্তর না বুঝলে ‘বুঝিনি’ চাপো। AI আবার সহজ করে বলবে, যেন তুমি ছোট একটা ছেলে বা মেয়ে।</p>
+  <div class="card">
+    <span class="tag">নমুনা, সিলেবাসের অংশ নয়</span>
+    <h3 style="margin:0">ভগ্নাংশ কী?</h3>
+    <div class="levels" role="group" aria-label="কতটা সহজ করে?">
+      <button aria-pressed="true" data-l="0">সহজ কথায়</button>
+      <button aria-pressed="false" data-l="1">উদাহরণ দিয়ে</button>
+      <button aria-pressed="false" data-l="2">আরও গভীরে</button>
+    </div>
+    <p id="sample"></p>
+    <button class="ai" id="ask">বুঝিনি, আবার বলো</button>
+    <div id="aiout" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<footer>এটা শেখার সাহায্যকারী। পরীক্ষার আগে স্কুলের বই আর পর্ষদের নির্দেশ মিলিয়ে নিয়ো।</footer>
+</div>
+
+<script>
+/* ---- এখানে বদলাবে ----
+   SUBJECTS: chapters-এ অধ্যায় যোগ করলেই অ্যাপে দেখা যাবে।
+   AI_ENDPOINT: নিরাপদ AI সার্ভারের ঠিকানা। ফাঁকা থাকলে AI মোড বন্ধ থাকে। */
+const AI_ENDPOINT = "";
+const SUBJECTS = [
+  {id:"bn", name:"বাংলা", c:"#b5483a", chapters:[]},
+  {id:"en", name:"ইংরেজি", c:"#24508f", chapters:[]},
+  {id:"ma", name:"গণিত", c:"#2e7d4f", chapters:[]},
+  {id:"ps", name:"ভৌতবিজ্ঞান", c:"#7a4fb0", chapters:[]},
+  {id:"ls", name:"জীবনবিজ্ঞান", c:"#1f8a8a", chapters:[]},
+  {id:"hi", name:"ইতিহাস", c:"#a56a1d", chapters:[]},
+  {id:"ge", name:"ভূগোল", c:"#4a6a2a", chapters:[]}
+];
+const SAMPLE = [
+  "ভগ্নাংশ মানে কোনো জিনিসের একটা অংশ। একটা রুটি ২ ভাগ করলে প্রতিটা ভাগ হলো অর্ধেক, মানে ১/২।",
+  "ধরো ৪ টুকরো চকোলেট আছে, তুমি ১ টুকরো খেলে। তুমি খেয়েছ ৪ ভাগের ১ ভাগ, অর্থাৎ ১/৪। নিচের সংখ্যা বলে মোট কত ভাগ, উপরের সংখ্যা বলে কত ভাগ নিয়েছ।",
+  "ভগ্নাংশের নিচের সংখ্যাকে হর আর উপরেরটাকে লব বলে। হর সমান হলে শুধু লব যোগ বা বিয়োগ করলেই চলে, যেমন ১/৫ + ২/৫ = ৩/৫।"
+];
+const $ = id => document.getElementById(id);
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* tabs */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === b.dataset.tab));
+});
+
+/* subjects */
+function drawGrid(){
+  const t = $("q").value.trim(), g = $("grid"); g.textContent = "";
+  SUBJECTS.filter(s => s.name.includes(t)).forEach(s => {
+    const b = document.createElement("button"); b.className = "sub";
+    const d = document.createElement("div"); d.className = "dot"; d.style.background = s.c; d.textContent = s.name[0];
+    const n = document.createElement("b"); n.textContent = s.name;
+    const m = document.createElement("span"); m.textContent = s.chapters.length ? s.chapters.length + "টি অধ্যায়" : "শীঘ্রই আসছে";
+    b.append(d, n, m); b.onclick = () => show(s); g.append(b);
+  });
+}
+function show(s){
+  const d = $("detail"); d.textContent = ""; d.hidden = false; $("grid").hidden = true; $("q").hidden = true;
+  const back = document.createElement("button"); back.className = "back"; back.textContent = "← সব বিষয়";
+  back.onclick = () => {d.hidden = true; $("grid").hidden = false; $("q").hidden = false};
+  const h = document.createElement("h2"); h.textContent = s.name; d.append(back, h);
+  if(!s.chapters.length){const c = document.createElement("div"); c.className = "card soon"; c.textContent = "অধ্যায়গুলো সিলেবাস ঘোষণার পর যোগ হবে।"; d.append(c); return}
+  s.chapters.forEach((ch, i) => {
+    const key = "done-" + s.id + "-" + i, c = document.createElement("label"); c.className = "card"; c.style.display = "block";
+    const k = document.createElement("input"); k.type = "checkbox"; k.checked = store.get(key) === "1";
+    k.onchange = () => store.set(key, k.checked ? "1" : "0");
+    c.append(k, " " + ch); d.append(c);
+  });
+}
+$("q").oninput = drawGrid; drawGrid();
+
+/* next Sunday */
+(function(){
+  const n = new Date(), add = (7 - n.getDay()) % 7 || 7, d = new Date(n.getFullYear(), n.getMonth(), n.getDate() + add);
+  $("nextSun").textContent = d.toLocaleDateString("bn-IN", {weekday:"long", day:"numeric", month:"long"});
+  $("left").textContent = add + " দিন বাকি";
+})();
+
+/* AI sample + ask */
+let level = 0;
+function drawSample(){$("sample").textContent = SAMPLE[level]}
+document.querySelectorAll(".levels button").forEach(b => b.onclick = () => {
+  level = +b.dataset.l; document.querySelectorAll(".levels button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawSample();
+});
+drawSample();
+$("ask").onclick = async () => {
+  const out = $("aiout");
+  if(!AI_ENDPOINT){out.textContent = "AI মোড এখনো চালু হয়নি। সার্ভারের ঠিকানা বসালেই চালু হবে।"; return}
+  $("ask").disabled = true; out.textContent = "ভাবছি…";
+  try{
+    const r = await fetch(AI_ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({topic:"ভগ্নাংশ কী?", text:SAMPLE[level], style:"খুব সহজ বাংলা, ছোট বাক্য, আগে উদাহরণ"})});
+    if(!r.ok) throw new Error(r.status);
+    const j = await r.json(); out.textContent = j.answer || "উত্তর আসেনি।";
+  }catch(e){out.textContent = "এখন উত্তর আনা গেল না। একটু পরে আবার চেষ্টা করো।"}
+  finally{$("ask").disabled = false}
+};
+
+/* theme */
+$("theme").onclick = () => {
+  const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches);
+  document.documentElement.dataset.theme = dark ? "light" : "dark"; store.set("theme", dark ? "light" : "dark");
+};
+const saved = store.get("theme"); if(saved) document.documentElement.dataset.theme = saved;
+</script>
+</body>
+</html>
